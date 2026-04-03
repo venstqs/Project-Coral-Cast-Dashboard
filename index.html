@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coral-Cast — Reef Monitor</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <!-- Chart.js for all charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       TOPBAR
+  ════════════════════════════════════════════════ -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo-icon">🪸</div>
+      <div class="logo-text">
+        <span class="logo-title">Coral-Cast</span>
+        <span class="logo-sub">AI Bioacoustic Reef Restoration Buoy</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        System Online
+      </div>
+      <div class="timestamp" id="timestamp">UTC 2025-01-01 00:00:00</div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════
+       BODY
+  ════════════════════════════════════════════════ -->
+  <main class="page-body">
+
+    <!-- ROW 1 — KPI CARDS -->
+    <section class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-icon">🐠</span><span class="kpi-label">Biodiversity Index</span></div>
+        <div class="kpi-value" id="kpi-bio">78</div>
+        <div class="kpi-bar" style="--accent:#2dd4bf"></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-icon">🎵</span><span class="kpi-label">Acoustic Health Score</span></div>
+        <div class="kpi-value" id="kpi-aco">85</div>
+        <div class="kpi-bar" style="--accent:#3b82f6"></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-icon">🪸</span><span class="kpi-label">Coral Recovery Index</span></div>
+        <div class="kpi-value" id="kpi-coral">63</div>
+        <div class="kpi-bar" style="--accent:#10b981"></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-icon">📡</span><span class="kpi-label">Species Arrival Rate</span></div>
+        <div class="kpi-value" id="kpi-arrival">5.4<span class="kpi-unit">/hr</span></div>
+        <div class="kpi-bar" style="--accent:#f59e0b"></div>
+      </div>
+    </section>
+
+    <!-- ROW 2 — SITE HEALTH BADGES -->
+    <section class="card full-width">
+      <div class="section-label">Reef Site Health Status</div>
+      <div class="site-badges">
+        <div class="site-badge">
+          <div class="site-name">Site Alpha — Tubbataha North</div>
+          <span class="badge recovering">Recovering</span>
+        </div>
+        <div class="site-badge">
+          <div class="site-name">Site Beta — Apo Reef East</div>
+          <span class="badge stable">Stable</span>
+        </div>
+        <div class="site-badge">
+          <div class="site-name">Site Gamma — Coral Triangle SW</div>
+          <span class="badge critical">Critical</span>
+        </div>
+        <div class="site-badge">
+          <div class="site-name">Site Delta — Siargao Atoll</div>
+          <span class="badge recovering">Recovering</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 3 — TREND + SPECIES BAR -->
+    <div class="two-col">
+      <div class="card">
+        <div class="section-label">Reef Health Trends — 24 h</div>
+        <canvas id="trendChart" height="200"></canvas>
+      </div>
+      <div class="card">
+        <div class="section-label">Species Detections — 7 Day Window</div>
+        <canvas id="speciesBar" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- ROW 4 — SPECTROGRAM + RADAR -->
+    <div class="two-col col-7-5">
+      <div class="card">
+        <div class="section-label">Acoustic Spectrogram — 24 h</div>
+        <canvas id="spectroChart" height="220"></canvas>
+      </div>
+      <div class="card">
+        <div class="section-label">Species Activity Profile</div>
+        <canvas id="radarChart" height="220"></canvas>
+      </div>
+    </div>
+
+    <!-- ROW 5 — MAP + ENV + POWER -->
+    <div class="three-col col-5-4-3">
+
+      <!-- MAP placeholder (static SVG map) -->
+      <div class="card">
+        <div class="section-label">Deployment Locations — Coral Triangle</div>
+        <div class="map-container" id="map-svg-wrap">
+          <!-- Inline SVG placeholder map -->
+          <svg viewBox="0 0 480 280" xmlns="http://www.w3.org/2000/svg" class="map-svg">
+            <rect width="480" height="280" fill="#0d1f35" rx="6"/>
+            <!-- ocean texture lines -->
+            <g stroke="#132840" stroke-width="1" opacity="0.6">
+              <line x1="0" y1="40" x2="480" y2="40"/>
+              <line x1="0" y1="80" x2="480" y2="80"/>
+              <line x1="0" y1="120" x2="480" y2="120"/>
+              <line x1="0" y1="160" x2="480" y2="160"/>
+              <line x1="0" y1="200" x2="480" y2="200"/>
+              <line x1="0" y1="240" x2="480" y2="240"/>
+            </g>
+            <!-- rough Philippines landmass shapes -->
+            <ellipse cx="210" cy="90" rx="18" ry="28" fill="#1a3a2a" opacity="0.7"/>
+            <ellipse cx="220" cy="140" rx="12" ry="22" fill="#1a3a2a" opacity="0.7"/>
+            <ellipse cx="235" cy="185" rx="10" ry="18" fill="#1a3a2a" opacity="0.7"/>
+            <ellipse cx="290" cy="110" rx="9" ry="14" fill="#1a3a2a" opacity="0.6"/>
+            <ellipse cx="310" cy="150" rx="8" ry="16" fill="#1a3a2a" opacity="0.6"/>
+            <!-- Site markers -->
+            <!-- Alpha: Tubbataha North (recovering = amber) -->
+            <circle cx="180" cy="145" r="8" fill="#f59e0b" opacity="0.9"/>
+            <circle cx="180" cy="145" r="14" fill="#f59e0b" opacity="0.15"/>
+            <text x="194" y="142" fill="#f1f5f9" font-size="9" font-family="DM Sans,sans-serif">Site Alpha</text>
+            <!-- Beta: Apo Reef (stable = green) -->
+            <circle cx="200" cy="80" r="8" fill="#10b981" opacity="0.9"/>
+            <circle cx="200" cy="80" r="14" fill="#10b981" opacity="0.15"/>
+            <text x="214" y="77" fill="#f1f5f9" font-size="9" font-family="DM Sans,sans-serif">Site Beta</text>
+            <!-- Gamma: Coral Triangle SW (critical = red) -->
+            <circle cx="175" cy="210" r="8" fill="#ef4444" opacity="0.9"/>
+            <circle cx="175" cy="210" r="14" fill="#ef4444" opacity="0.15"/>
+            <text x="189" y="207" fill="#f1f5f9" font-size="9" font-family="DM Sans,sans-serif">Site Gamma</text>
+            <!-- Delta: Siargao (recovering = amber) -->
+            <circle cx="320" cy="130" r="8" fill="#f59e0b" opacity="0.9"/>
+            <circle cx="320" cy="130" r="14" fill="#f59e0b" opacity="0.15"/>
+            <text x="334" y="127" fill="#f1f5f9" font-size="9" font-family="DM Sans,sans-serif">Site Delta</text>
+            <!-- Legend -->
+            <circle cx="20" cy="258" r="5" fill="#10b981"/>
+            <text x="30" y="262" fill="#94a3b8" font-size="9" font-family="DM Sans,sans-serif">Stable</text>
+            <circle cx="76" cy="258" r="5" fill="#f59e0b"/>
+            <text x="86" y="262" fill="#94a3b8" font-size="9" font-family="DM Sans,sans-serif">Recovering</text>
+            <circle cx="152" cy="258" r="5" fill="#ef4444"/>
+            <text x="162" y="262" fill="#94a3b8" font-size="9" font-family="DM Sans,sans-serif">Critical</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- ENV SENSORS -->
+      <div class="card">
+        <div class="section-label">Environmental Sensors</div>
+        <div class="env-list">
+          <div class="env-row"><span class="env-name">Water Temperature</span><span class="env-val" id="env-temp">28.4 <em>°C</em></span></div>
+          <div class="env-row"><span class="env-name">Salinity</span><span class="env-val" id="env-sal">34.6 <em>PSU</em></span></div>
+          <div class="env-row"><span class="env-name">pH Level</span><span class="env-val" id="env-ph">8.12</span></div>
+          <div class="env-row"><span class="env-name">Turbidity</span><span class="env-val" id="env-turb">1.4 <em>NTU</em></span></div>
+          <div class="env-row"><span class="env-name">Dissolved Oxygen</span><span class="env-val" id="env-do">7.3 <em>mg/L</em></span></div>
+          <div class="env-row"><span class="env-name">Sensor Depth</span><span class="env-val" id="env-depth">7.1 <em>m</em></span></div>
+        </div>
+      </div>
+
+      <!-- POWER -->
+      <div class="card">
+        <div class="section-label">Power System</div>
+        <div class="power-label-small">Battery Level</div>
+        <div class="battery-wrap">
+          <div class="battery-shell">
+            <div class="battery-fill" id="battFill" style="width:82%"></div>
+          </div>
+          <span class="battery-pct" id="battPct">82%</span>
+        </div>
+        <div class="power-label-small" style="margin-top:16px">Solar Input</div>
+        <div class="solar-wrap">
+          <div class="solar-track">
+            <div class="solar-fill" id="solarFill" style="width:68%"></div>
+          </div>
+          <span class="solar-val" id="solarVal">34.0 W</span>
+        </div>
+        <div class="power-rows">
+          <div class="power-row"><span>Draw</span><span id="pw-draw">4.8 W</span></div>
+          <div class="power-row"><span>Voltage</span><span id="pw-volt">13.1 V</span></div>
+          <div class="power-row"><span>State</span><span class="pw-state charging" id="pw-state">Charging</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 6 — SENSOR STATUS + DETECTIONS TABLE -->
+    <div class="two-col col-4-8">
+      <div class="card">
+        <div class="section-label">Sensor / System Status</div>
+        <table class="sensor-table">
+          <tbody>
+            <tr><td><span class="dot green"></span>Hydrophone Array</td>    <td class="s-status active">ACTIVE</td></tr>
+            <tr><td><span class="dot green"></span>AI Inference Module</td>  <td class="s-status active">ACTIVE</td></tr>
+            <tr><td><span class="dot green"></span>Water Quality Probe</td>  <td class="s-status active">ACTIVE</td></tr>
+            <tr><td><span class="dot green"></span>GPS / GNSS</td>           <td class="s-status active">ACTIVE</td></tr>
+            <tr><td><span class="dot green"></span>Solar Charge Ctrl</td>    <td class="s-status active">ACTIVE</td></tr>
+            <tr><td><span class="dot amber"></span>4G LTE Modem</td>         <td class="s-status warn">WARN</td></tr>
+            <tr><td><span class="dot green"></span>Depth Sensor</td>         <td class="s-status active">ACTIVE</td></tr>
+            <tr><td><span class="dot green"></span>Temp / Salinity</td>      <td class="s-status active">ACTIVE</td></tr>
+            <tr><td><span class="dot muted"></span>LED Stimulator</td>       <td class="s-status standby">STANDBY</td></tr>
+            <tr><td><span class="dot green"></span>Satellite Beacon</td>     <td class="s-status active">ACTIVE</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Recent Species Detections</div>
+        <div class="table-wrap">
+          <table class="detections-table" id="detTable">
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Species</th>
+                <th>Confidence</th>
+                <th>Depth (m)</th>
+                <th>Site</th>
+                <th>Freq (Hz)</th>
+              </tr>
+            </thead>
+            <tbody id="detBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════════════════ -->
+  <footer class="footer">
+    <span>Project Coral-Cast &nbsp;·&nbsp; v2.4.1 &nbsp;·&nbsp; © 2025 Reef Intelligence Labs</span>
+    <span>Coral Triangle Monitoring Initiative</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
